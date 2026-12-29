@@ -27,7 +27,7 @@ class SensorAnalogInput: public Sensor {
 protected:
 	int _reference = -1;
 	bool _reverse = false;
-	// bool _output_percentage = true;
+	bool _output_percentage = false;
 	int _range_min = 0;
 #if defined(ARDUINO_ARCH_STM32F1)
 	int _range_max = 4096;
@@ -52,10 +52,10 @@ public:
 		_reverse = value;
 	};
 
-	// [103] when true returns the value as a percentage (default: true)
-	// void setOutputPercentage(bool value) {
-	// 	_output_percentage = value;
-	// };
+	// [103] report a percentage instead of the raw ADC value
+	void setOutputPercentage(bool value) {
+		_output_percentage = value;
+	};
 
 	// [104] minimum value for calculating the percentage (default: 0)
 	void setRangeMin(int value) {
@@ -76,11 +76,7 @@ public:
 	void onLoop(Child* child) {
 		// read the input
 		int adc = _getAnalogRead();
-		// calculate the percentage
-		// int percentage = 0;
-		// if (_output_percentage) percentage = _getPercentage(adc);
-		// store the result
-		child->setValue(adc);
+		child->setValue(_output_percentage ? _getPercentage(adc) : adc);
 	};
 
 #if NODEMANAGER_OTA_CONFIGURATION == ON
@@ -100,15 +96,11 @@ public:
 protected:
 	// return a percentage from an analog value
 	int _getPercentage(int adc) {
-		float value = (float)adc;
-		// restore the original value
-		if (_reverse) value = _range_max - value;
-		// scale the percentage based on the range provided
-		float percentage = ((value - _range_min) / (_range_max - _range_min)) * 100;
-		if (_reverse) percentage = 100 - percentage;
-		if (percentage > 100) percentage = 100;
-		if (percentage < 0) percentage = 0;
-		return (int)percentage;
+		// Reversed readings already start at zero when the input is at _range_max.
+		long span = (long)_range_max - _range_min;
+		if (span <= 0) return 0;
+		long offset = _reverse ? adc : (long)adc - _range_min;
+		return constrain(offset, 0, span) * 100 / span;
 	};
 
 	// read the analog input

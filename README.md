@@ -87,7 +87,7 @@ Sensor/Class Name        |#Child | Description                                  
 SensorBattery            | 1     | Built-in sensor for automatic battery reporting                                                   | -
 SensorSignal             | 1     | Built-in sensor for automatic signal level reporting                                              | -
 SensorAnalogInput        | 1     | Generic analog sensor, return a pin's analog value or its percentage                              | -
-SensorLDR                | 1     | LDR sensor, return the light level of an attached light resistor in percentage                    | -
+SensorLDR                | 1     | LDR sensor, report the reversed analog reading or optionally a percentage                         | -
 SensorRain               | 1     | Rain sensor, return the percentage of rain from an attached analog sensor                         | -
 SensorSoilMoisture       | 1     | Soil moisture sensor, return the percentage of moisture from an attached analog sensor            | -
 SensorThermistor         | 1     | Thermistor sensor, return the temperature based on the attached thermistor                        | -
@@ -587,7 +587,7 @@ Each sensor class may expose additional methods.
     void setReference(int value);
     // [102] reverse the value or the percentage (e.g. 70% -> 30%) (default: false)
     void setReverse(bool value);
-    // [103] when true returns the value as a percentage (default: true)
+    // [103] report a percentage (on by default for SensorRain and SensorSoilMoisture only)
     void setOutputPercentage(bool value);
     // [104] minimum value for calculating the percentage (default: 0)
     void setRangeMin(int value);

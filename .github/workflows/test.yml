@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@v2
         with:
           repository: claws/BH1750
-          ref: master
+          ref: ee00a246d6e738b3cd0cb6f3f0e885c6e7c3d97e # 1.1.4 supports readLightLevel(true) for one-shot measurements.
           path: CustomLibraryBH1750
           
       - name: Install custom library markruys/arduino-DHT
