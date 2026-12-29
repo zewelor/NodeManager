@@ -33,6 +33,7 @@ SensorBME280
 class SensorBME280: public SensorBosch {
 protected:
 	Adafruit_BME280* _bm;
+	bool _ready = false;
 
 public:
 	SensorBME280(uint8_t child_id = 0): SensorBosch(child_id) {
@@ -58,11 +59,12 @@ public:
 	// define what to do during setup
 	void onSetup() {
 		_bm = new Adafruit_BME280();
-		_bm->begin(detectI2CAddress(0x60));
+		_ready = _bm->begin(detectI2CAddress(0x60));
 	};
 
 	// define what to do during loop
 	void onLoop(Child* child) {
+		if (!_ready) return;
 		// temperature sensor
 		if (child->getType() == V_TEMP) {
 			// read the temperature

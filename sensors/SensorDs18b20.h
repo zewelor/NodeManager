@@ -41,7 +41,9 @@ public:
 		_sensors->begin();
 		// register a new child for each sensor on the bus
 		for(int i = 0; i < _sensors->getDeviceCount(); i++) {
-			new Child(this,FLOAT,nodeManager.getAvailableChildId(child_id+i),S_TEMP,V_TEMP,_getAddress(i));
+			char* address = new char[17];
+			_getAddress(i,address);
+			new Child(this,FLOAT,nodeManager.getAvailableChildId(child_id+i),S_TEMP,V_TEMP,address);
 		}
 	};
 
@@ -61,8 +63,9 @@ public:
 	// define what to do during setup
 	void onSetup() {
 		for (int i = 1; i <= children.size(); i++) {
-			children.get(i);
-			nodeManager.sendMessage(children.get(i)->getChildId(),V_ID,_getAddress(i-1));
+			char address[17];
+			_getAddress(i-1,address);
+			if (address[0]) nodeManager.sendMessage(children.get(i)->getChildId(),V_ID,address);
 		}
 	};
 
@@ -104,19 +107,18 @@ public:
 
 protected:
 	// return the address of a device
-	char* _getAddress(int index){
-		char* charAddr = new char[17];
+	void _getAddress(int index, char* charAddr) {
 		DeviceAddress device_address;
-		_sensors->getAddress(device_address,index);
-		String strAddr = String(device_address[0], HEX);
-		for (uint8_t i = 1; i < 8; i++) {
-			if (device_address[i] < 16) strAddr = strAddr + 0;
-			strAddr = strAddr + String(device_address[i], HEX);
-			strAddr.toUpperCase();
+		if (!_sensors->getAddress(device_address,index)) {
+			charAddr[0] = 0;
+			return;
 		}
-		for (int j = 0; j < 16; j++) charAddr[j] = strAddr[j];
+		const char* hex = "0123456789ABCDEF";
+		for (uint8_t i = 0; i < 8; ++i) {
+			charAddr[2 * i] = hex[device_address[i] >> 4];
+			charAddr[2 * i + 1] = hex[device_address[i] & 15];
+		}
 		charAddr[16] = 0;
-		return charAddr;
 	};
 };
 #endif

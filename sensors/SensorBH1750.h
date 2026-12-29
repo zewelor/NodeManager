@@ -29,7 +29,9 @@ SensorBH1750
 class SensorBH1750: public Sensor {
 		
 protected:
-	BH1750* _lightSensor;
+	BH1750 _lightSensor;
+	bool _ready = false;
+	BH1750::Mode _mode = BH1750::CONTINUOUS_HIGH_RES_MODE;
 	
 public:
 	SensorBH1750(uint8_t child_id = 0): Sensor(-1) {
@@ -40,19 +42,21 @@ public:
 
 	// [101] set sensor reading mode, e.g. BH1750_ONE_TIME_HIGH_RES_MODE
 	void setMode(uint8_t mode) {
-		_lightSensor->configure(mode);
+		_mode = static_cast<BH1750::Mode>(mode);
+		if (_ready) _lightSensor.configure(_mode);
 	};
 
 	// define what to do during setup
 	void onSetup() {
-		_lightSensor = new BH1750();
-		_lightSensor->begin();
+		_ready = _lightSensor.begin(_mode);
 	};
 
 	// define what to do during loop
 	void onLoop(Child* child) {
 		// request the light level
-		int value = _lightSensor->readLightLevel();
+		if (!_ready) return;
+		int value = _lightSensor.readLightLevel(true);
+		if (value < 0) return;
 		child->setValue(value);
 	};
 	
